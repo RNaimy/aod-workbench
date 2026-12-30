@@ -1,0 +1,110 @@
+.a-grid p,
+.a-grid ul,
+.a-grid .warn {
+  font-size: 14px;
+}
+.architect .hero p {
+  max-width: 620px;
+  font-size: 15px;
+}
+.architect .hero {
+  padding: 22px 28px;
+}
+.architect .hero h1 {
+  font-size: 32px;
+}
+.a-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.64fr 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-top: 20px;
+}
+.a-grid .panel {
+  padding: 20px;
+}
+.a-grid h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+.a-grid h2 span,
+.origin {
+  color: #09657c;
+}
+.a-grid h2 span {
+  margin-right: 5px;
+}
+.a-grid h3 {
+  border-top: 1px solid #d7e0ea;
+  padding-top: 16px;
+}
+.a-grid ul {
+  padding-left: 19px;
+  line-height: 1.9;
+  color: #475569;
+}
+.a-grid .fields {
+  gap: 12px;
+  margin: 12px 0;
+}
+.a-grid textarea {
+  margin-bottom: 14px;
+}
+.a-grid button {
+  margin: 10px 0;
+  max-width: 100%;
+}
+.a-grid button:disabled {
+  cursor: default;
+  color: #475569;
+  background: #e8eef5;
+}
+.reason {
+  padding: 14px;
+  background: #eef8fb;
+  border-left: 3px solid #0f8faf;
+  border-radius: 4px;
+  margin: 16px 0;
+}
+.reason p:last-child {
+  margin-bottom: 0;
+}
+.diff {
+  padding: 12px 0;
+  border-top: 1px solid #d7e0ea;
+}
+.diff label {
+  cursor: pointer;
+}
+.diff div {
+  margin-left: 30px;
+}
+.origin {
+  font-size: 13px;
+  margin-top: 5px;
+}
+@media (min-width: 981px) and (min-height: 800px) {
+  .a-next {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 980px) {
+  .a-grid {
+    grid-template-columns: 1fr 1.5fr;
+  }
+  .a-next {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 700px) {
+  .a-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .architect .hero {
+    padding: 18px;
+  }
+  .architect .hero h1 {
+    font-size: 26px;
+  }
+}
