@@ -6,7 +6,13 @@ A fictional support team delivered its change in four days. Resolution time impr
 
 AOD Workbench is a free, local-first application for product, operations and AI leaders. It teaches **Agentic Outcome Development (AOD)**, the Strategic AI Leader methodology developed by Richard Naimy. Define a measurable outcome, plan bounded work, review independent evidence and decide what to change next. No account, API key, paid AI service or remote database is required.
 
-## Run locally
+## Download V2.0.0
+
+[Download the browser app](https://raw.githubusercontent.com/RNaimy/aod-workbench/v2.0.0/releases/v2.0.0/AOD-Workbench-2.0.0-app.zip) · [Examples, guides and checksums](https://github.com/RNaimy/aod-workbench/releases/tag/v2.0.0)
+
+Extract the ZIP and open AOD.html. Choose Dashboard → Fictional briefing to explore the support case. See START-HERE.txt for local browser restrictions.
+
+## Run from source
 
 Use Node.js 24.22.3 and npm from the project directory.
 
