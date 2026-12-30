@@ -77,6 +77,12 @@ The static output is in `dist/`. Set `VITE_BASE` when building for a subpath. Pr
 
 For a reproducible issue, provide browser version, fictional inputs, steps, expected result and actual result. Avoid posting private backups or credentials.
 
+## Strategic AI Leader portfolio
+
+The [SAL Search Visibility Workbench](https://github.com/RNaimy/strategicai-visibility-loop-etl) helps teams prioritize pages using search, crawl and analytics data. Bring a proposed change into AOD Workbench to define a target, protect a quality measure and review the result.
+
+[Strategic AI Leader](https://www.strategicaileader.com/) · [Fictional support pilot graphic](assets/social-preview.png)
+
 ## Project and rights
 
 Richard Naimy directed the teaching cases and product decisions for Strategic AI Leader. Development and verification were AI-assisted. All teaching cases are fictional.
