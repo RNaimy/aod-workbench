@@ -1,3 +1,4 @@
+import { deliveryLines } from "./delivery";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -493,6 +494,29 @@ export function Center({ o, rows, save, view }: Props) {
           Decision dossier
         </a>
       </div>
+      {view === "center" && (
+        <section className="panel delivery">
+          <div className="row">
+            <h2>Delivery evidence</h2>
+            <a href={base + "4"}>Review delivery evidence →</a>
+          </div>
+          {o.deliveryReview ? (
+            <dl>
+              {deliveryLines(o.deliveryReview).map(([term, value]) => (
+                <div key={term}>
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p>
+              Optional. Record test results, time and costs once in Independent
+              Validation.
+            </p>
+          )}
+        </section>
+      )}
       {view === "evaluate" && o.type !== "Demo" ? (
         <Studio o={o} save={save} />
       ) : view === "dossier" ? (

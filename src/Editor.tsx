@@ -1,3 +1,9 @@
+import {
+  deliveryLines,
+  deliveryIssue,
+  phases,
+  type Delivery,
+} from "./delivery";
 import { useState } from "react";
 import {
   independent,
@@ -272,6 +278,10 @@ export function Editor({
   }
   async function submit() {
     try {
+      if (deliveryIssue(o.deliveryReview)) {
+        msg(deliveryIssue(o.deliveryReview));
+        return;
+      }
       const next = structuredClone(o);
       if (step !== 5 && location.hash !== "#new") reviseEdit(source, next);
       if (step === 5) decide(next, structuredClone(d), status, Date.now());
@@ -279,11 +289,12 @@ export function Editor({
         !practice &&
         step === 4 &&
         next.validations.some(
-          (v) => v.result === "Pass" && !independent(next, v.reviewer),
+          (v) =>
+            v.result === "Pass" && !independent(next, v.reviewer, v.specIds),
         )
       )
         throw Error(
-          "Name an independent reviewer who does not own an assignment.",
+          "Name an independent reviewer with no conflicting assignment.",
         );
       if (
         next.type === "Live" &&
@@ -294,7 +305,7 @@ export function Editor({
             (v) =>
               v.kind === "Business" &&
               v.result === "Pass" &&
-              independent(next, v.reviewer) &&
+              independent(next, v.reviewer, v.specIds) &&
               v.evidence.trim(),
           ))
       )
@@ -360,12 +371,19 @@ export function Editor({
           )}
           <button
             type="button"
+            disabled={!!deliveryIssue(o.deliveryReview)}
             onClick={() => download("outcome.md", bundle(o))}
           >
             Export Markdown
           </button>
         </div>
       </div>
+      {deliveryIssue(o.deliveryReview) && (
+        <p role="alert" className="warn">
+          Fix delivery evidence before exporting.{" "}
+          {deliveryIssue(o.deliveryReview)}
+        </p>
+      )}
       <h1>{o.title || "New outcome"}</h1>
       <p>
         {o.owner || "Owner pending"} · {o.disposition} · {o.checkpoint} ·{" "}
@@ -497,6 +515,16 @@ export function Editor({
             }}
           >
             <fieldset disabled={demo}>
+              {step === 4 && (
+                <DeliveryPanel
+                  value={o.deliveryReview ?? {}}
+                  update={(v) => {
+                    if (Object.keys(v).length) o.deliveryReview = v;
+                    else delete o.deliveryReview;
+                    touch();
+                  }}
+                />
+              )}
               {step === 0 ? (
                 <>
                   {!demo && !practice && !o.title && (
@@ -787,5 +815,151 @@ export function Editor({
         </section>
       </div>
     </>
+  );
+}
+
+function DeliveryPanel({
+  value,
+  update,
+}: {
+  value: Delivery;
+  update: (x: Delivery) => void;
+}) {
+  function change(k: keyof Delivery, v: string | number | undefined) {
+    const next = { ...value };
+    if (v === undefined || v === "") delete next[k];
+    else Reflect.set(next, k, v);
+    update(next);
+  }
+  function field(
+    k: keyof Delivery,
+    label: string,
+    kind: "minutes" | "count" | "text" | readonly string[] = "count",
+  ) {
+    const v = value[k] ?? "";
+    const id = "delivery-" + k;
+    return (
+      <label key={k} htmlFor={id}>
+        {label}
+        {kind === "text" ? (
+          <input
+            id={id}
+            maxLength={300}
+            value={v}
+            onChange={(e) => change(k, e.target.value)}
+          />
+        ) : typeof kind === "string" ? (
+          <input
+            id={id}
+            type="number"
+            placeholder="Unavailable"
+            min="0"
+            max={kind === "minutes" ? 1e8 : k === "testExit" ? 255 : 1e12}
+            step={kind === "minutes" ? "any" : 1}
+            value={v}
+            onChange={(e) =>
+              change(
+                k,
+                e.target.value === "" ? undefined : e.target.valueAsNumber,
+              )
+            }
+          />
+        ) : (
+          <select id={id} value={v} onChange={(e) => change(k, e.target.value)}>
+            <option value="">Unavailable</option>
+            {kind.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        )}
+      </label>
+    );
+  }
+  const basis = ["Measured", "Estimated"];
+  return (
+    <details className="delivery">
+      <summary>Delivery evidence · optional</summary>
+      <p>
+        Record one outcome revision across all attempts, including failed work.
+        Leave unknowns blank. These figures never grant approval or change
+        business TVO.
+      </p>
+      <h3>Technical review</h3>
+      <div className="fields">
+        {field("technical", "Recorded decision", [
+          "Accepted",
+          "Rejected",
+          "Pending",
+        ])}
+        {field("reviewSource", "Policy and review reference", "text")}
+        {field("independentPassed", "Independent passes")}
+        {field("independentTotal", "Independent cases")}
+        {field("submittedPassed", "Submitted passes")}
+        {field("submittedTotal", "Submitted cases")}
+        {field("testExit", "Submitted suite exit code")}
+      </div>
+      <h3>Active human time</h3>
+      <p>
+        Enter person-minutes once per activity. Exclude waits and machine time.
+        Count simultaneous work by different people separately.
+      </p>
+      <div className="fields">
+        {(Object.keys(phases) as (keyof typeof phases)[]).map((k) =>
+          field(k, phases[k] + " (min)", "minutes"),
+        )}
+        {field("laborBasis", "Time basis", basis)}
+      </div>
+      <h3>Delivery cost · USD</h3>
+      <p>
+        Use a blended hourly rate. Keep direct charges separate from shared
+        allocations. Choose Estimated if any input in a group is estimated.
+      </p>
+      <div className="fields">
+        {field("acceptedUnits", "Distinct independently accepted assignments")}
+        {field("rate", "Hourly rate", "minutes")}
+        {field("cash", "Direct spending excluding labor", "minutes")}
+        {field(
+          "allocation",
+          "Allocated subscription, equipment and setup",
+          "minutes",
+        )}
+        {field("costBasis", "Cost basis", basis)}
+        {field("costSource", "Cost and time reference", "text")}
+      </div>
+      <h3>Comparison and usage</h3>
+      <p>
+        Check the other record’s scope, tools, budgets, validation and
+        allocation rules. Record differences even if a retrospective limit was
+        met. Cached and reasoning counts are subsets.
+      </p>
+      <div className="fields">
+        {field("controls", "Comparison conditions", [
+          "Matched",
+          "Different",
+          "Retrospective only",
+        ])}
+        {field("comparisonSource", "Comparator and checks", "text")}
+        {field("input", "Total input tokens")}
+        {field("cached", "Cached input tokens")}
+        {field("generated", "Total generated tokens")}
+        {field("reasoning", "Reasoning tokens")}
+        {field("tokenBasis", "Token basis", basis)}
+        {field("tokenSource", "Token source and model", "text")}
+      </div>
+      <section aria-label="Delivery summary" aria-live="polite">
+        {deliveryIssue(value) ? (
+          <p className="warn">{deliveryIssue(value)}</p>
+        ) : (
+          <dl>
+            {deliveryLines(value).map(([term, description]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{description}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+    </details>
   );
 }

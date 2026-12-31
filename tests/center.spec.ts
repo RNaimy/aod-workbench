@@ -141,7 +141,7 @@ test("live independent evidence repair, acceptance and renewed review", async ({
   await expect(p.getByRole("status")).toContainText("Evaluation saved");
   await link(p, "Governance").click();
   await accept();
-  await expect(p.getByRole("status")).toContainText(/saved/i);
+  await expect(p.getByRole("status")).toHaveText("Saved in this browser");
   await center();
   await expect(p.locator(".gate").nth(2)).toContainText("Approved");
   await link(p, "Evaluation Studio").click();

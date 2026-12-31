@@ -11,7 +11,7 @@ import {
   definition,
   material,
   drift,
-  independent,
+  outsideAssignments,
   accepted,
   link,
   measure,
@@ -145,6 +145,7 @@ export function revise(before: Outcome, o: Outcome) {
   if (definition(before) !== definition(o)) {
     snapshot(previous, "Before edit");
     o.revision++;
+    delete o.deliveryReview;
     o.approvedAt = null;
     o.approvedRevision = null;
     o.evidenceVerified = false;
@@ -292,7 +293,8 @@ export function decide(
   if (o.type === "Live" && go) {
     if (
       step === "Accept implementation" &&
-      (!independent(o, d.approver) || !accepted(o, "Implementation", d.date))
+      (!outsideAssignments(o, d.approver) ||
+        !accepted(o, "Implementation", d.date))
     )
       throw Error(
         "Provide a linked, independent passing implementation review for every mandatory requirement and a separate approver from the implementer.",

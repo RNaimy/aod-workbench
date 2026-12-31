@@ -1,3 +1,4 @@
+import { deliveryLines } from "./delivery";
 import { teachingSource } from "./contextPackage";
 import {
   type Outcome,
@@ -97,6 +98,7 @@ export function bundle(o: Outcome) {
       .filter(
         ([k]) =>
           ![
+            "deliveryReview",
             "archive",
             "policy",
             "content",
@@ -121,6 +123,15 @@ export function bundle(o: Outcome) {
     "## Outcome contract",
     lines(o),
     ...o.guards.map((g) => "### Guardrail\n" + lines(g)),
+    ...(o.deliveryReview
+      ? [
+          "## Delivery evidence",
+          ...deliveryLines(o.deliveryReview).map(
+            ([k, v]) => "- " + k + " — " + v,
+          ),
+          lines(o.deliveryReview),
+        ]
+      : []),
     ...[...collections, "history" as const].flatMap((k) => [
       "## " + k,
       ...o[k].map((r) =>

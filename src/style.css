@@ -569,3 +569,31 @@ textarea::placeholder {
   color: #475569;
   opacity: 1;
 }
+.delivery summary {
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 0;
+}
+.delivery dl > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid #cbd5e1;
+}
+.delivery dt {
+  font-weight: 600;
+}
+.delivery dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.delivery section {
+  background: white;
+  padding: 0 12px;
+}
+.delivery input,
+.delivery select {
+  min-height: 44px;
+}

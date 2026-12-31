@@ -1,4 +1,5 @@
 import { contextBlockers } from "./context";
+import { deliveryReview } from "./delivery";
 import { z } from "zod";
 export const dispositions = [
   "Open",
@@ -77,6 +78,7 @@ const fields = {
 const contract = z.strictObject(fields);
 const many = <T extends z.ZodType>(s: T) => z.array(s).max(1000);
 const core = z.strictObject({
+  deliveryReview: deliveryReview.optional(),
   ...base,
   ...fields,
   actual: num,
@@ -258,6 +260,7 @@ const core = z.strictObject({
 });
 const archive = z.object(
   core.pick({
+    deliveryReview: true,
     actual: true,
     technicalDeliveryAt: true,
     evidenceVerified: true,
@@ -459,10 +462,35 @@ export function measure(o: Outcome, clock: number) {
     flag: flags[0] ?? "OK",
   };
 }
-export function independent(o: Outcome, name: string) {
-  const key = (s: string) =>
-    s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
-  return !!key(name) && !o.packets.some((p) => key(p.owner) === key(name));
+const identityKey = (s: string) =>
+  s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+
+export function outsideAssignments(o: Outcome, name: string) {
+  const key = identityKey(name);
+  return !!key && !o.packets.some((p) => identityKey(p.owner) === key);
+}
+
+// Only a validation-only owner can review assigned work. Unknown and mixed
+// responsibilities remain conflicting. Names do not authenticate identities.
+export function independent(o: Outcome, name: string, specIds?: string[]) {
+  const key = identityKey(name);
+  if (!key) return false;
+  const owned = o.packets.filter((p) => identityKey(p.owner) === key);
+  if (!owned.length) return true;
+  if (
+    owned.some(
+      (p) =>
+        identityKey(p.role) !== "independent validation" ||
+        !p.specIds.length ||
+        p.specIds.some((id) => !o.specs.some((s) => s.id === id)),
+    )
+  )
+    return false;
+  const scope = specIds ?? o.specs.map((s) => s.id);
+  return (
+    scope.length > 0 &&
+    scope.every((id) => owned.some((p) => p.specIds.includes(id)))
+  );
 }
 export function ready(o: Outcome) {
   return (
@@ -536,7 +564,7 @@ export function reviewGaps(
   const gaps: string[] = [];
   if (!(time(v.date) >= time(o.approvedAt) && time(v.date) <= end))
     gaps.push("Check evaluation date against approval and review time");
-  if (!independent(o, v.reviewer))
+  if (!independent(o, v.reviewer, v.specIds))
     gaps.push(v.reviewer.trim() ? "Reviewer conflict" : "Missing reviewer");
   gaps.push(...evidenceGaps(v));
   if (v.blockers.trim()) gaps.push(v.blockers);
@@ -666,7 +694,8 @@ export function completed(
       return false;
     if (
       i === 3 &&
-      (!independent(o, d.approver) || !accepted(o, "Implementation", d.date))
+      (!outsideAssignments(o, d.approver) ||
+        !accepted(o, "Implementation", d.date))
     )
       return false;
     if (i === 5 && time(d.date) !== time(end)) return false;
@@ -781,7 +810,13 @@ export function material(o: Outcome) {
         : typeof v === "string" &&
             ["date", "reviewedAt", "createdAt", "delivery"].includes(k)
           ? time(v)
-          : v,
+          : v && typeof v === "object" && !Array.isArray(v)
+            ? Object.fromEntries(
+                Object.keys(v)
+                  .sort()
+                  .map((key) => [key, v[key]]),
+              )
+            : v,
     );
   return [
     [2, "context", clean(o.contexts.filter((c) => !c.policy || c.approved))],

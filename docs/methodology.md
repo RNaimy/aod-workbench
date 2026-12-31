@@ -24,7 +24,7 @@ Save drafts in any order. The app checks each decision against the current revis
 |---|---|
 | Approve outcome | Complete the contract and record a human decision. A no-release exception belongs here. |
 | Authorize work | Confirm current approval, context, requirements and assignment boundaries. |
-| Accept implementation | Include at least one mandatory requirement. Every mandatory requirement needs expected behavior, acceptance criteria and a complete, independent passing implementation review linked by ID since authorization. Clear technical blockers. The approver and reviewers must be distinct from recorded assignment owners. |
+| Accept implementation | Include at least one mandatory requirement. Every mandatory requirement needs expected behavior, acceptance criteria and a complete, independent passing implementation review linked by ID since authorization. Clear technical blockers. The approver must be distinct from every assignment owner. An assigned reviewer must own only Independent validation assignments covering the reviewed requirements. Verify identity and actual duties separately. |
 | Authorize release | Require current technical acceptance and clear implementation blockers. Record actual delivery separately. |
 | Resolve outcome | Review the current decisions and chronology. Achievement requires independent business evidence, every agreed threshold and no unresolved blockers. A verified miss can be recorded as Not Achieved. Escalate incomplete evidence as Inconclusive. |
 
@@ -34,3 +34,7 @@ Save drafts in any order. The app checks each decision against the current revis
 * **No technical release.** Before approval, explain why no technical release applies in the dedicated contract field. Leave technical delivery blank. Approve outcome, Authorize work and Resolve outcome remain mandatory. Technical acceptance and release authorization are omitted. Business evidence remains mandatory for achievement. A blank delivery date alone grants no exception.
 
 Practice remains a hypothetical sandbox. Demo and Practice never enter Live cohorts.
+
+## A lighter review
+
+Record test quality, effort and spending once under Independent Validation. Reuse the summary in the Governance Center when deciding whether to proceed. Keep a short reference to the applicable rule and review. A technical decision, a submitted test exit status and a verified business result answer separate questions. Leave cost fields blank when they are irrelevant. No subscription or external reviewer service is required.

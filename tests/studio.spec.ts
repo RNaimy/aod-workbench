@@ -241,6 +241,9 @@ test("required topic persists alongside other valid mappings", async ({
   await p.getByText(/Required policy topics/).click();
   await field(p, "Required topics, one per line").fill("Eligibility\nRanking");
   await click(p, "Save requirements");
+  await expect(
+    p.getByText("Topic requirements saved.", { exact: false }),
+  ).toBeVisible();
   await expect(button(p, "Inspect package")).toBeDisabled();
   await p.reload();
   await expect(p.locator(".issue")).toContainText(

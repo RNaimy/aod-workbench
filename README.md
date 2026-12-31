@@ -6,11 +6,19 @@ A fictional support team delivered its change in four days. Resolution time impr
 
 AOD Workbench is a free, local-first application for product, operations and AI leaders. It teaches **Agentic Outcome Development (AOD)**, the Strategic AI Leader methodology developed by Richard Naimy. Define a measurable outcome, plan bounded work, review independent evidence and decide what to change next. No account, API key, paid AI service or remote database is required.
 
-## Download V2.0.0
+## Download V2.1.0
 
-[Download the browser app](https://raw.githubusercontent.com/RNaimy/aod-workbench/v2.0.0/releases/v2.0.0/AOD-Workbench-2.0.0-app.zip) · [Examples, guides and checksums](https://github.com/RNaimy/aod-workbench/releases/tag/v2.0.0)
+[Download the browser app](https://raw.githubusercontent.com/RNaimy/aod-workbench/v2.1.0/releases/v2.1.0/AOD-Workbench-2.1.0-app.zip) · [Examples, guides and checksums](https://github.com/RNaimy/aod-workbench/releases/tag/v2.1.0)
 
 Extract the ZIP and open AOD.html. Choose Dashboard → Fictional briefing to explore the support case. See START-HERE.txt for local browser restrictions.
+
+## What changed in V2.1
+
+Open **Independent Validation → Delivery evidence**. Record independent and submitted test results separately, enter active minutes and costs, and see which inputs are missing. The Governance Center reuses the same summary. Enter token totals with their source and label any differences in the comparison conditions. These optional records do not grant approval or establish a business result.
+
+**Upgrading from V2.0.0?** Export your old JSON backup first. Keep that original for rollback. Use Data to restore it in the new app if your browser profile, file path or origin changes. Restore replaces the current workspace. V2.1 reads both existing backup formats. Older versions can reject records containing V2.1 evidence.
+
+[Worked example and calculation rules](docs/measurement.md#delivery-evidence) · [Previous release](https://github.com/RNaimy/aod-workbench/releases/tag/v2.0.0)
 
 ## Run from source
 

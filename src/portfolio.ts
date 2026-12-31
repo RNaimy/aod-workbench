@@ -110,7 +110,7 @@ function describe(o: Outcome, pool: Outcome[], clock: number) {
       result: v.result,
       specIds: v.specIds,
       date: v.date,
-      independent: independent(o, v.reviewer),
+      independent: independent(o, v.reviewer, v.specIds),
       complete: !evidenceGaps(v).length,
       unsupported: v.result === "Pass" && !!issues.length,
       issues,
@@ -255,7 +255,7 @@ export const methods = {
   distribution:
     "Sort valid TVOs within outcome type, risk, window, metric, unit and direction. Median averages the middle pair. P90 takes rank ceil(0.9 × n). Fewer than ten observations give limited information.",
   evidence:
-    "Evaluation counts use all recorded reviews within each evidence type. Complete means all required evidence fields supplied. Independence compares named reviewers with assignment owners. Recorded and independently supported passes each use all evaluations of that type. Supported passes require independent review, complete evidence, valid dates and no recorded blocker. Implementation also requires a requirement link and valid work authorization. This tests records, not reviewer identity or business achievement. Failure denominators include recorded Pass and Fail only, even when a pass lacks support. Coverage counts validated mandatory requirements once each.",
+    "Evaluation counts use all recorded reviews within each evidence type. Complete means all required evidence fields supplied. Reviewers may own only Independent validation assignments covering the reviewed requirements. Recorded and independently supported passes each use all evaluations of that type. Supported passes require independent review, complete evidence, valid dates and no recorded blocker. Implementation also requires a requirement link and valid work authorization. This tests records, not reviewer identity or business achievement. Failure denominators include recorded Pass and Fail only, even when a pass lacks support. Coverage counts validated mandatory requirements once each.",
   learning:
     "Approval requires a verified lesson, observation, evidence and approval reference. Applied requires an applied version. Subsequent use requires a later approved initiative ID in scope and a matching Lesson reference. Outstanding actions have a proposed change without supported application.",
   rework:

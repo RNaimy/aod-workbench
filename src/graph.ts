@@ -1,5 +1,5 @@
 import { contextBlockers } from "./context";
-import { independent, link, type Outcome } from "./domain";
+import { independent, outsideAssignments, link, type Outcome } from "./domain";
 
 export type Assignment = Outcome["packets"][number];
 export type Edge = NonNullable<Outcome["edges"]>[number];
@@ -85,7 +85,11 @@ export function gaps(o: Outcome, p: Assignment) {
     if (!p[key as keyof typeof required]?.trim()) issues.push(name);
   if (!p.specIds.length) issues.push("specification");
   if (!p.contextIds.length) issues.push("context");
-  if (!independent(o, p.reviewer)) issues.push("independent reviewer");
+  if (
+    !independent(o, p.reviewer, p.specIds) ||
+    !outsideAssignments({ ...o, packets: [p] }, p.reviewer)
+  )
+    issues.push("independent reviewer");
   return issues;
 }
 export function planIssues(o: Outcome, clock = Date.now()) {

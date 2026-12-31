@@ -29,7 +29,11 @@ for (const width of [1440, 768, 375])
       await p.goto("/");
       await p.getByText("AI Outcome Architect →").click();
       await p.getByText("Try a fictional request →").click();
-      await button(p, "Suggest missing terms").press("Enter");
+      const suggest = button(p, "Suggest missing terms");
+      await expect(suggest).toBeEnabled();
+      await suggest.focus();
+      await expect(suggest).toBeFocused();
+      await p.keyboard.press("Enter");
       await expect(field(p, "Title")).toBeFocused();
       for (const name of [
         "Baseline",
@@ -152,6 +156,7 @@ test("approved contract preview, cancel and renewal", async ({ page: p }) => {
   await p.goto(contract);
   for (const cancel of [true, false]) {
     await p.getByText("AI Outcome Architect →").click();
+    await expect(button(p, "Review changes")).toBeVisible();
     await field(p, "Target").fill("7");
     await review(p);
     await expect(p.getByText("Renew approval")).toBeVisible();
